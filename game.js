@@ -33,12 +33,33 @@ const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
 const nextCtx = nextCanvas.getContext('2d');
 const scoreEl = document.getElementById('score');
+const bestEl = document.getElementById('best');
 const linesEl = document.getElementById('lines');
 const levelEl = document.getElementById('level');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
+
+const BEST_KEY = 'tetris-best';
+
+// Persisted across restarts: loaded once here, deliberately NOT reset in init()
+let best = loadBest();
+
+function loadBest() {
+  try {
+    const v = parseInt(localStorage.getItem(BEST_KEY), 10);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  } catch (e) {
+    return 0; // storage unavailable
+  }
+}
+
+function saveBest() {
+  try {
+    localStorage.setItem(BEST_KEY, String(best));
+  } catch (e) { /* ignore */ }
+}
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
@@ -152,6 +173,7 @@ function spawn() {
 
 function updateHUD() {
   scoreEl.textContent = score.toLocaleString();
+  bestEl.textContent = best.toLocaleString();
   linesEl.textContent = lines;
   levelEl.textContent = level;
 }
@@ -221,6 +243,11 @@ function drawNext() {
 function endGame() {
   gameOver = true;
   cancelAnimationFrame(animId);
+  if (score > best) {
+    best = score;
+    saveBest();
+    updateHUD();
+  }
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
