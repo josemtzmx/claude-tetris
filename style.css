@@ -12,7 +12,7 @@
   --kbd-bg: #22223a;
   --kbd-border: #3a3a5a;
   --kbd-text: #aaa;
-  --overlay-bg: var(--overlay-bg);
+  --overlay-bg: rgba(10, 10, 20, 0.75);
   --danger: #e57373;
   --grid: #22222e;
 }
@@ -195,14 +195,45 @@ kbd {
   top: 16px;
   right: 16px;
   z-index: 10;
+  display: flex;
   background: var(--board-bg);
-  color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 600;
+  border-radius: 999px;
+  padding: 3px;
   cursor: pointer;
+}
+
+/* Resalta el modo activo: luna por defecto, sol en el tema claro */
+#theme-toggle::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(30px);
+  transition: transform 0.15s;
+}
+
+:root[data-theme="light"] #theme-toggle::before {
+  transform: none;
+}
+
+.theme-icon {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+:root:not([data-theme="light"]) .theme-icon.moon,
+:root[data-theme="light"] .theme-icon.sun {
+  color: var(--accent-text);
 }
 
 #theme-toggle:hover {

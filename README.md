@@ -42,7 +42,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
-- **Tema oscuro / claro**: botón en la esquina superior derecha. Siempre arranca en oscuro y recuerda tu elección en `localStorage`.
+- **Tema oscuro / claro**: interruptor en la esquina superior derecha. Siempre arranca en oscuro y recuerda tu elección en `localStorage`.
 
 ---
 
@@ -87,7 +87,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
-El botón **Claro / Oscuro** (arriba a la derecha) cambia el tema con el ratón o con el teclado (`Tab` + `Enter`).
+El interruptor de sol y luna (arriba a la derecha) resalta el tema activo y lo cambia el tema con el ratón o con el teclado (`Tab` + `Enter`).
 
 ---
 
