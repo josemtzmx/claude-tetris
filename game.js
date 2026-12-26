@@ -99,9 +99,7 @@ function applyTheme() {
   const root = document.documentElement;
   if (theme === 'light') root.dataset.theme = 'light';
   else delete root.dataset.theme;
-  themeBtn.setAttribute('aria-pressed', String(theme === 'light'));
-  themeBtn.textContent = theme === 'light' ? '☾ Oscuro' : '☀ Claro';
-  themeBtn.setAttribute('aria-label', theme === 'light' ? 'Modo oscuro' : 'Modo claro');
+  themeBtn.setAttribute('aria-checked', String(theme === 'light'));
   // Canvas can't use CSS directly: cache the grid color once per theme change
   gridColor = getComputedStyle(root).getPropertyValue('--grid').trim() || gridColor;
 }
