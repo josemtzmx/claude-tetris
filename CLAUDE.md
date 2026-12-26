@@ -29,3 +29,14 @@ Toda la lógica está en `game.js`, un script clásico (no módulo) con el estad
 - `#next-canvas` (120 × 120) equivale a 4 × 4 celdas de `NB = 30`, definido en `drawNext()`.
 - La velocidad inicial (`1000`) está tanto en `init()` como en la fórmula de `clearLines()`.
 - Los controles están documentados en el panel de `index.html` y en el README; actualiza ambos si cambian las teclas.
+
+## Automatización en GitHub
+
+Ambos workflows usan el secreto `CLAUDE_CODE_OAUTH_TOKEN`. El flujo es: issue → diagnóstico → comentario con `@claude` → rama → PR.
+
+- `issue-triage.yml`: al crear o editar una issue de un colaborador, Claude la analiza con herramientas de solo lectura y devuelve JSON. `.github/scripts/publicar-diagnostico.sh` asigna las labels y crea o actualiza un único comentario. Su primera línea oculta registra las labels que puso el bot, para no retirar las manuales.
+- `claude.yml`: programa la solución cuando un comentario o una revisión menciona `@claude`. Crear una issue con `@claude` no lo activa.
+
+Al implementar una issue, toma como punto de partida su comentario "Diagnóstico", comprueba en el código lo que afirma e incluye `Closes #N` en la descripción del PR.
+
+Las labels permitidas están en el `--json-schema` de `issue-triage.yml`; las de prioridad (`prioridad: alta|media|baja`) las compone el script. Deben existir en el repositorio.
