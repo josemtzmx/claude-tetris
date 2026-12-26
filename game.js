@@ -15,6 +15,18 @@ const COLORS = [
   '#ffb74d', // L - orange
 ];
 
+// Darker variants for the light theme, same index order as COLORS
+const COLORS_LIGHT = [
+  null,
+  '#00a3b8', // I - cyan
+  '#f2a900', // O - yellow
+  '#9c27b0', // T - purple
+  '#2e9e4a', // S - green
+  '#e53935', // Z - red
+  '#2962ff', // J - blue
+  '#ef6c00', // L - orange
+];
+
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -40,6 +52,7 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
+const themeBtn = document.getElementById('theme-toggle');
 
 const BEST_KEY = 'tetris-best';
 
@@ -59,6 +72,38 @@ function saveBest() {
   try {
     localStorage.setItem(BEST_KEY, String(best));
   } catch (e) { /* ignore */ }
+}
+
+const THEME_KEY = 'tetris-theme';
+
+// Persisted preference: loaded once here, deliberately NOT reset in init().
+// Always defaults to dark (system preference is ignored).
+let theme = loadTheme();
+let gridColor = '#22222e';
+
+function loadTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+  } catch (e) {
+    return 'dark'; // storage unavailable
+  }
+}
+
+function saveTheme() {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch (e) { /* ignore */ }
+}
+
+function applyTheme() {
+  const root = document.documentElement;
+  if (theme === 'light') root.dataset.theme = 'light';
+  else delete root.dataset.theme;
+  themeBtn.setAttribute('aria-pressed', String(theme === 'light'));
+  themeBtn.textContent = theme === 'light' ? '☾ Oscuro' : '☀ Claro';
+  themeBtn.setAttribute('aria-label', theme === 'light' ? 'Modo oscuro' : 'Modo claro');
+  // Canvas can't use CSS directly: cache the grid color once per theme change
+  gridColor = getComputedStyle(root).getPropertyValue('--grid').trim() || gridColor;
 }
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
@@ -180,10 +225,17 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const light = theme === 'light';
+  const color = (light ? COLORS_LIGHT : COLORS)[colorIndex];
   context.globalAlpha = alpha ?? 1;
   context.fillStyle = color;
   context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+  if (light) {
+    // outline so light pieces (yellow, cyan) and the ghost stand out on the light board
+    context.strokeStyle = color;
+    context.lineWidth = 1.5;
+    context.strokeRect(x * size + 1.75, y * size + 1.75, size - 3.5, size - 3.5);
+  }
   // highlight
   context.fillStyle = 'rgba(255,255,255,0.12)';
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
@@ -191,7 +243,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = gridColor;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -221,7 +273,7 @@ function draw() {
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       if (current.shape[r][c])
-        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2);
+        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, theme === 'light' ? 0.4 : 0.2);
 
   // current piece
   for (let r = 0; r < current.shape.length; r++)
@@ -306,6 +358,8 @@ function init() {
 
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { togglePause(); return; }
+  // Space on a focused button must activate it, not drop the piece
+  if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -330,5 +384,17 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+themeBtn.addEventListener('click', e => {
+  theme = theme === 'light' ? 'dark' : 'light';
+  saveTheme();
+  applyTheme();
+  draw(); // repaint now, also while paused or game over
+  drawNext();
+  // after a mouse click, return focus so Space keeps doing hard drop
+  if (e.detail > 0) themeBtn.blur();
+});
+
+applyTheme();
 
 init();
